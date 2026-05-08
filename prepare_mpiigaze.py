@@ -85,10 +85,6 @@ def collect_samples(original_root: Path) -> List[Sample]:
 
 
 def class_from_x(x: float, x1: float, x2: float) -> str:
-    """
-    Keep only confident horizontal directions.
-    Middle-third samples are ignored to reduce label noise.
-    """
     if x <= x1:
         return "left"
     if x >= x2:
