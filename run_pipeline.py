@@ -114,3 +114,10 @@ def build_scratch_model(image_size: int) -> tf.keras.Model:
     outputs = tf.keras.layers.Dense(2, activation="softmax")(x)
     return tf.keras.Model(inputs, outputs, name="scratch_cnn")
 
+#def build_transfer_model()
+
+#def compile_model()
+
+#def train_model()
+
+#def evaluate_model()
