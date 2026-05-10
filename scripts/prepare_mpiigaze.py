@@ -84,6 +84,42 @@ def collect_samples(original_root: Path) -> List[Sample]:
     return samples
 
 
+def collect_samples_round_robin(original_root: Path) -> List[Sample]:
+    samples: List[Sample] = []
+
+    person_dirs = sorted(p for p in original_root.iterdir() if p.is_dir() and p.name.startswith("p"))
+    person_days: List[List[Path]] = [
+        sorted(p for p in person_dir.iterdir() if p.is_dir() and p.name.startswith("day")) for person_dir in person_dirs
+    ]
+    max_days = max((len(days) for days in person_days), default=0)
+
+    for day_idx in range(max_days):
+        for days in person_days:
+            if day_idx >= len(days):
+                continue
+            day_dir = days[day_idx]
+            annotation = day_dir / "annotation.txt"
+            if not annotation.exists():
+                continue
+
+            lines = annotation.read_text(encoding="utf-8", errors="ignore").splitlines()
+            for i, line in enumerate(lines):
+                xy = parse_xy_from_annotation_line(line)
+                if xy is None:
+                    continue
+                x, _ = xy
+
+                image_path = day_dir / f"{i + 1:04d}.jpg"
+                if not image_path.exists():
+                    continue
+                if not validate_image(image_path):
+                    continue
+
+                samples.append(Sample(image_path=image_path, gaze_x=x))
+
+    return samples
+
+
 def class_from_x(x: float, x1: float, x2: float) -> str:
     if x <= x1:
         return "left"
@@ -126,7 +162,8 @@ def main() -> None:
     original_root = find_original_folder(mpii_root)
     print(f"Using MPIIGaze original pics: {original_root}")
 
-    samples = collect_samples(original_root)
+    #samples = collect_samples(original_root)
+    samples = collect_samples_round_robin(original_root)
     if not samples:
         raise RuntimeError("womp womp")
 
